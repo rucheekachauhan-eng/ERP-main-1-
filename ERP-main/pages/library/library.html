@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - ERP Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            min-width: 150px;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            transform: translateY(-2px);
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h3 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .card p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #a29bfe;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(162, 155, 254, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(162, 155, 254, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #e83e8c);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th, .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table th {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.available { background: #d4edda; color: #155724; }
+        .status.issued { background: #fff3cd; color: #856404; }
+        .status.overdue { background: #f8d7da; color: #721c24; }
+        .status.reserved { background: #d1ecf1; color: #0c5460; }
+
+        .search-filter {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-insights {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-insights h3 {
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .insight-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #dc3545, #e83e8c);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .book-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-cover {
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            border-radius: 8px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .book-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .book-author {
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .book-details {
+            font-size: 0.9em;
+            color: #888;
+            line-height: 1.4;
+        }
+
+        .fine-calculator {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .fine-calculator h4 {
+            margin-bottom: 10px;
+        }
+
+        .fine-amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        /* Back to Main Navigation Styles */
+        .back-to-main-nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .back-to-main-btn {
+            background: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .back-to-main-btn:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+            border-color: transparent;
+        }
+
+        .back-to-main-btn:active {
+            transform: translateY(0);
+        }
+
+        .back-to-main-btn span {
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+
+        .back-to-main-btn:hover span {
+            transform: translateX(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-cards { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .search-filter { grid-template-columns: 1fr; }
+            .nav-tabs { flex-direction: column; }
+            .nav-tab { flex: none; }
+            .book-grid { grid-template-columns: 1fr; }
+            
+            .back-to-main-nav {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin-bottom: 20px;
+                text-align: center;
+            }
+            
+            .back-to-main-btn {
+                display: inline-flex;
+            }
+        }
+    </style>
+    <script src="../../js/dark-mode.js"></script>
+
+</head>
+<body>
+    <!-- Back to Main Navigation -->
+    <div class="back-to-main-nav">
+        <a href="/index.html" class="back-to-main-btn" id="backToMainBtn">
+            <span>←</span> Back to Main
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📚 Library Management System</h1>
+            <p>Complete ERP-integrated digital library solution with AI-powered insights</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="showTab('book-catalog')">Book Catalog</button>
+            <button class="nav-tab" onclick="showTab('issue-return')">Issue/Return</button>
+            <button class="nav-tab" onclick="showTab('member-management')">Members</button>
+            <button class="nav-tab" onclick="showTab('fine-management')">Fines</button>
+            <button class="nav-tab" onclick="showTab('reservations')">Reservations</button>
+            <button class="nav-tab" onclick="showTab('reports')">Reports</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="ai-insights">
+                <h3>🤖 AI Library Insights</h3>
+                <div class="insights-grid">
+                    <div class="insight-item">
+                        <strong>Popular Genre</strong><br>
+                        <span id="popularGenre">Computer Science (45% issues)</span>
+                    </div>
+                    <div class="insight-item">
+                        <strong>Recommended Purchase</strong><br>
+                        <span id="recommendedPurchase">Machine Learning books needed</span>
+                    </div>
+                    <div class="insight-item">
+                        <strong>Usage Pattern</strong><br>
+                        <span id="usagePattern">Peak hours: 2-4 PM</span>
+                    </div>
+                    <div class="insight-item">
+                        <strong>Student Engagement</strong><br>
+                        <span id="avgBooksPerStudent">3.2 books per student</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-cards">
+                <div class="card" onclick="showTab('book-catalog')">
+                    <h3 id="totalBooks">0</h3>
+                    <p>Total Books</p>
+                </div>
+                <div class="card" onclick="showTab('issue-return')">
+                    <h3 id="issuedBooks">0</h3>
+                    <p>Books Issued</p>
+                </div>
+                <div class="card" onclick="showTab('fine-management')">
+                    <h3 id="overdueBooks">0</h3>
+                    <p>Overdue Books</p>
+                </div>
+                <div class="card" onclick="showTab('member-management')">
+                    <h3 id="activeMembers">0</h3>
+                    <p>Active Members</p>
+                </div>
+                <div class="card" onclick="showTab('fine-management')">
+                    <h3 id="totalFines">₹0</h3>
+                    <p>Total Fines</p>
+                </div>
+                <div class="card">
+                    <h3 id="todayIssues">0</h3>
+                    <p>Today's Issues</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3>Recent Library Activities</h3>
+                <div class="search-filter">
+                    <div class="search-group">
+                        <input type="text" id="searchActivities" placeholder="Search activities..." onkeyup="filterActivities()">
+                    </div>
+                </div>
+                <table class="table" id="activitiesTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Action</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activitiesTableBody">
+                        <!-- Activities will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Book Catalog Tab -->
+        <div id="book-catalog" class="tab-content">
+            <div class="form-container">
+                <h3>Add New Book</h3>
+                <form id="bookForm" onsubmit="addBook(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bookTitle">Book Title *</label>
+                            <input type="text" id="bookTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookAuthor">Author *</label>
+                            <input type="text" id="bookAuthor" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookISBN">ISBN *</label>
+                            <input type="text" id="bookISBN" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookCategory">Category *</label>
+                            <select id="bookCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical Engineering</option>
+                                <option value="Civil">Civil Engineering</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookPublisher">Publisher</label>
+                            <input type="text" id="bookPublisher">
+                        </div>
+                        <div class="form-group">
+                            <label for="publicationYear">Publication Year</label>
+                            <input type="number" id="publicationYear" min="1900" max="2024" value="2024">
+                        </div>
+                        <div class="form-group">
+                            <label for="bookCopies">Number of Copies *</label>
+                            <input type="number" id="bookCopies" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookPrice">Price (₹)</label>
+                            <input type="number" id="bookPrice" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookDescription">Description</label>
+                        <textarea id="bookDescription" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn">Add Book</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearBookForm()" style="margin-left: 10px;">Clear Form</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <h3>Book Catalog</h3>
+                <div class="search-filter">
+                    <div class="search-group">
+                        <input type="text" id="searchBooks" placeholder="Search books..." onkeyup="filterBooks()">
+                        <select id="categoryFilter" onchange="filterBooks()">
+                            <option value="">All Categories</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="exportCatalog()">Export Catalog</button>
+                </div>
+
+                <div class="book-grid" id="bookGrid">
+                    <!-- Books will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Issue/Return Tab -->
+        <div id="issue-return" class="tab-content">
+            <div class="form-container">
+                <h3>Issue Book</h3>
+                <form id="issueForm" onsubmit="issueBook(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="issueMemberID">Member ID *</label>
+                            <input type="text" id="issueMemberID" required onblur="loadMemberInfo()">
+                        </div>
+                        <div class="form-group">
+                            <label for="issueMemberName">Member Name</label>
+                            <input type="text" id="issueMemberName" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="issueBookISBN">Book ISBN *</label>
+                            <input type="text" id="issueBookISBN" required onblur="loadBookInfo()">
+                        </div>
+                        <div class="form-group">
+                            <label for="issueBookTitle">Book Title</label>
+                            <input type="text" id="issueBookTitle" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="issueDate">Issue Date *</label>
+                            <input type="date" id="issueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="returnDate">Expected Return Date *</label>
+                            <input type="date" id="returnDate" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Issue Book</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearIssueForm()" style="margin-left: 10px;">Clear Form</button>
+                </form>
+            </div>
+
+            <div class="form-container">
+                <h3>Return Book</h3>
+                <form id="returnForm" onsubmit="returnBook(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="returnMemberID">Member ID *</label>
+                            <input type="text" id="returnMemberID" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="returnBookISBN">Book ISBN *</label>
+                            <input type="text" id="returnBookISBN" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="returnActualDate">Return Date *</label>
+                            <input type="date" id="returnActualDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookCondition">Book Condition</label>
+                            <select id="bookCondition">
+                                <option value="Good">Good</option>
+                                <option value="Fair">Fair</option>
+                                <option value="Damaged">Damaged</option>
+                                <option value="Lost">Lost</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Return Book</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <h3>Current Issues</h3>
+                <div class="search-filter">
+                    <div class="search-group">
+                        <input type="text" id="searchIssues" placeholder="Search issues..." onkeyup="filterIssues()">
+                    </div>
+                </div>
+                <table class="table" id="issuesTable">
+                    <thead>
+                        <tr>
+                            <th>Issue ID</th>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Issue Date</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="issuesTableBody">
+                        <!-- Issues will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Member Management Tab -->
+        <div id="member-management" class="tab-content">
+            <div class="form-container">
+                <h3>Add New Member</h3>
+                <form id="memberForm" onsubmit="addMember(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="memberName">Full Name *</label>
+                            <input type="text" id="memberName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberEmail">Email *</label>
+                            <input type="email" id="memberEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberPhone">Phone</label>
+                            <input type="tel" id="memberPhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="memberDepartment">Department *</label>
+                            <select id="memberDepartment" required>
+                                <option value="">Select Department</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Civil">Civil</option>
+                                <option value="Mathematics">Mathematics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberType">Member Type *</label>
+                            <select id="memberType" required>
+                                <option value="">Select Type</option>
+                                <option value="Student">Student</option>
+                                <option value="Faculty">Faculty</option>
+                                <option value="Staff">Staff</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rollNumber">Roll Number (for students)</label>
+                            <input type="text" id="rollNumber">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Add Member</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearMemberForm()" style="margin-left: 10px;">Clear Form</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <h3>Members List</h3>
+                <div class="search-filter">
+                    <div class="search-group">
+                        <input type="text" id="searchMembers" placeholder="Search members..." onkeyup="filterMembers()">
+                        <select id="memberTypeFilter" onchange="filterMembers()">
+                            <option value="">All Types</option>
+                            <option value="Student">Students</option>
+                            <option value="Faculty">Faculty</option>
+                            <option value="Staff">Staff</option>
+                        </select>
+                    </div>
+                </div>
+                <table class="table" id="membersTable">
+                    <thead>
+                        <tr>
+                            <th>Member ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Type</th>
+                            <th>Books Issued</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersTableBody">
+                        <!-- Members will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Fine Management Tab -->
+        <div id="fine-management" class="tab-content">
+            <div class="fine-calculator">
+                <h4>Fine Calculator</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="overdueDays">Overdue Days</label>
+                        <input type="number" id="overdueDays" placeholder="Enter overdue days" oninput="calculateFine()">
+                    </div>
+                    <div class="form-group">
+                        <label for="fineRate">Fine Rate (₹/day)</label>
+                        <input type="number" id="fineRate" value="5" oninput="calculateFine()">
+                    </div>
+                </div>
+                <div class="fine-amount" id="calculatedFine">₹0</div>
+            </div>
+
+            <div class="table-container">
+                <h3>Outstanding Fines</h3>
+                <div class="search-filter">
+                    <div class="search-group">
+                        <input type="text" id="searchFines" placeholder="Search fines..." onkeyup="filterFines()">
+                    </div>
+                    <button class="btn btn-success" onclick="collectAllFines()">Collect All Fines</button>
+                </div>
+                <table class="table" id="finesTable">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Overdue Days</th>
+                            <th>Fine Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="finesTableBody">
+                        <!-- Fines will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reservations Tab -->
+        <div id="reservations" class="tab-content">
+            <div class="form-container">
+                <h3>Make Reservation</h3>
+                <form id="reservationForm" onsubmit="makeReservation(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="reserveMemberID">Member ID *</label>
+                            <input type="text" id="reserveMemberID" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reserveBookISBN">Book ISBN *</label>
+                            <input type="text" id="reserveBookISBN" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reserveDate">Reservation Date *</label>
+                            <input type="date" id="reserveDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="priority">Priority</label>
+                            <select id="priority">
+                                <option value="Normal">Normal</option>
+                                <option value="High">High</option>
+                                <option value="Urgent">Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Make Reservation</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <h3>Current Reservations</h3>
+                <div class="search-filter">
+                    <div class="search-group">
+                        <input type="text" id="searchReservations" placeholder="Search reservations..." onkeyup="filterReservations()">
+                    </div>
+                </div>
+                <table class="table" id="reservationsTable">
+                    <thead>
+                        <tr>
+                            <th>Reservation ID</th>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Date</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservationsTableBody">
+                        <!-- Reservations will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <div class="dashboard-cards">
+                <div class="card" onclick="generateMonthlyReport()">
+                    <h3>📊</h3>
+                    <p>Monthly Report</p>
+                </div>
+                <div class="card" onclick="generatePopularBooksReport()">
+                    <h3>📈</h3>
+                    <p>Popular Books</p>
+                </div>
+                <div class="card" onclick="generateOverdueReport()">
+                    <h3>⚠️</h3>
+                    <p>Overdue Report</p>
+                </div>
+                <div class="card" onclick="generateMemberActivityReport()">
+                    <h3>👥</h3>
+                    <p>Member Activity</p>
+                </div>
+            </div>
+
+            <div class="table-container" id="reportResults" style="display: none;">
+                <h3 id="reportTitle">Report Results</h3>
+                <div id="reportContent">
+                    <!-- Dynamic report content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification container -->
+    <div id="notification" class="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <script>
+        // Global Data Storage
+        let libraryData = {
+            books: [],
+            members: [],
+            issues: [],
+            reservations: [],
+            fines: [],
+            activities: [],
+            nextMemberID: 1001,
+            nextIssueID: 1,
+            nextReservationID: 1,
+            settings: {
+                finePerDay: 5,
+                maxBooksPerStudent: 3,
+                maxBooksPerFaculty: 5,
+                defaultReturnDays: 15
+            }
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSampleData();
+            updateDashboard();
+            setDefaultDates();
+            renderAllTables();
+        });
+
+        // Load Sample Data
+        function loadSampleData() {
+            libraryData.books = [
+                {
+                    id: 1,
+                    title: "Introduction to Algorithms",
+                    author: "Thomas H. Cormen",
+                    isbn: "978-0262033848",
+                    category: "Computer Science",
+                    publisher: "MIT Press",
+                    year: 2009,
+                    copies: 5,
+                    available: 3,
+                    price: 6500,
+                    description: "Comprehensive textbook on algorithms",
+                    issueCount: 23
+                },
+                {
+                    id: 2,
+                    title: "Clean Code",
+                    author: "Robert C. Martin",
+                    isbn: "978-0132350884",
+                    category: "Computer Science",
+                    publisher: "Prentice Hall",
+                    year: 2008,
+                    copies: 3,
+                    available: 1,
+                    price: 4200,
+                    description: "A handbook of agile software craftsmanship",
+                    issueCount: 18
+                },
+                {
+                    id: 3,
+                    title: "Design Patterns",
+                    author: "Gang of Four",
+                    isbn: "978-0201633612",
+                    category: "Computer Science",
+                    publisher: "Addison-Wesley",
+                    year: 1994,
+                    copies: 4,
+                    available: 2,
+                    price: 5500,
+                    description: "Elements of Reusable Object-Oriented Software",
+                    issueCount: 15
+                }
+            ];
+
+            libraryData.members = [
+                {
+                    id: "STU001",
+                    name: "Rahul Sharma",
+                    email: "rahul.sharma@college.edu",
+                    phone: "9876543210",
+                    department: "Computer Science",
+                    type: "Student",
+                    rollNumber: "CS2021001",
+                    booksIssued: 2,
+                    joinDate: "2024-01-15",
+                    isActive: true
+                },
+                {
+                    id: "FAC001", 
+                    name: "Dr. Priya Singh",
+                    email: "priya.singh@college.edu",
+                    phone: "9876543211",
+                    department: "Computer Science",
+                    type: "Faculty",
+                    rollNumber: "",
+                    booksIssued: 1,
+                    joinDate: "2024-01-10",
+                    isActive: true
+                }
+            ];
+
+            libraryData.issues = [
+                {
+                    id: "ISS001",
+                    memberId: "STU001",
+                    memberName: "Rahul Sharma",
+                    bookId: 1,
+                    bookTitle: "Introduction to Algorithms",
+                    isbn: "978-0262033848",
+                    issueDate: "2024-09-01",
+                    returnDate: "2024-09-15",
+                    actualReturnDate: null,
+                    status: "issued",
+                    fine: 0
+                }
+            ];
+
+            libraryData.activities = [
+                {
+                    time: "10:30 AM",
+                    member: "Rahul Sharma",
+                    book: "Introduction to Algorithms",
+                    action: "Book Issued",
+                    status: "Completed",
+                    date: new Date().toISOString().split('T')[0]
+                },
+                {
+                    time: "11:15 AM", 
+                    member: "Dr. Priya Singh",
+                    book: "Clean Code",
+                    action: "Book Returned",
+                    status: "Completed",
+                    date: new Date().toISOString().split('T')[0]
+                }
+            ];
+        }
+
+        // Navigation Functions
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            
+            const targetTab = document.getElementById(tabName);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Utility Functions
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function generateID(prefix) {
+            const timestamp = Date.now();
+            return `${prefix}${timestamp.toString().slice(-6)}`;
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const returnDate = new Date();
+            returnDate.setDate(today.getDate() + 15);
+            
+            const todayStr = today.toISOString().split('T')[0];
+            const returnStr = returnDate.toISOString().split('T')[0];
+            
+            ['issueDate', 'reserveDate', 'returnActualDate'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.value = todayStr;
+            });
+            
+            const returnDateElement = document.getElementById('returnDate');
+            if (returnDateElement) returnDateElement.value = returnStr;
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            const totalBooks = libraryData.books.reduce((sum, book) => sum + book.copies, 0);
+            const issuedBooks = libraryData.issues.filter(issue => issue.status === 'issued').length;
+            const overdueBooks = getOverdueBooks().length;
+            const activeMembers = libraryData.members.filter(member => member.isActive).length;
+            const totalFines = libraryData.fines.reduce((sum, fine) => sum + fine.amount, 0);
+            const todayIssues = libraryData.activities.filter(activity => 
+                activity.action === 'Book Issued' && 
+                activity.date === new Date().toISOString().split('T')[0]
+            ).length;
+
+            document.getElementById('totalBooks').textContent = totalBooks;
+            document.getElementById('issuedBooks').textContent = issuedBooks;
+            document.getElementById('overdueBooks').textContent = overdueBooks;
+            document.getElementById('activeMembers').textContent = activeMembers;
+            document.getElementById('totalFines').textContent = `₹${totalFines}`;
+            document.getElementById('todayIssues').textContent = todayIssues;
+
+            updateAIInsights();
+        }
+
+        function updateAIInsights() {
+            const categoryCount = {};
+            libraryData.books.forEach(book => {
+                categoryCount[book.category] = (categoryCount[book.category] || 0) + book.issueCount;
+            });
+            
+            const popularCategory = Object.keys(categoryCount).reduce((a, b) => 
+                categoryCount[a] > categoryCount[b] ? a : b
+            );
+            
+            const totalIssues = Object.values(categoryCount).reduce((a, b) => a + b, 0);
+            const percentage = Math.round((categoryCount[popularCategory] / totalIssues) * 100);
+            
+            document.getElementById('popularGenre').textContent = `${popularCategory} (${percentage}% issues)`;
+            
+            const avgBooks = libraryData.members.reduce((sum, member) => sum + member.booksIssued, 0) / libraryData.members.length;
+            document.getElementById('avgBooksPerStudent').textContent = `${avgBooks.toFixed(1)} books per student`;
+        }
+
+        // Book Management Functions
+        function addBook(event) {
+            event.preventDefault();
+            
+            const bookData = {
+                id: Date.now(),
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                isbn: document.getElementById('bookISBN').value,
+                category: document.getElementById('bookCategory').value,
+                publisher: document.getElementById('bookPublisher').value || 'Unknown',
+                year: parseInt(document.getElementById('publicationYear').value) || new Date().getFullYear(),
+                copies: parseInt(document.getElementById('bookCopies').value),
+                available: parseInt(document.getElementById('bookCopies').value),
+                price: parseFloat(document.getElementById('bookPrice').value) || 0,
+                description: document.getElementById('bookDescription').value || '',
+                issueCount: 0
+            };
+
+            // Validate ISBN uniqueness
+            if (libraryData.books.some(book => book.isbn === bookData.isbn)) {
+                showNotification('Book with this ISBN already exists!', 'error');
+                return;
+            }
+
+            libraryData.books.push(bookData);
+            clearBookForm();
+            renderBooks();
+            updateDashboard();
+            showNotification('Book added successfully!', 'success');
+            
+            addActivity('System', bookData.title, 'Book Added', 'Completed');
+        }
+
+        function clearBookForm() {
+            document.getElementById('bookForm').reset();
+        }
+
+        function renderBooks() {
+            const bookGrid = document.getElementById('bookGrid');
+            bookGrid.innerHTML = '';
+
+            let filteredBooks = libraryData.books;
+            const searchTerm = document.getElementById('searchBooks').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+
+            if (searchTerm) {
+                filteredBooks = filteredBooks.filter(book => 
+                    book.title.toLowerCase().includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm) ||
+                    book.isbn.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (categoryFilter) {
+                filteredBooks = filteredBooks.filter(book => book.category === categoryFilter);
+            }
+
+            filteredBooks.forEach(book => {
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-card';
+                bookCard.innerHTML = `
+                    <div class="book-cover">📚</div>
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">by ${book.author}</div>
+                    <div class="book-details">
+                        <div>ISBN: ${book.isbn}</div>
+                        <div>Category: ${book.category}</div>
+                        <div>Available: ${book.available}/${book.copies}</div>
+                        <div>Price: ₹${book.price.toLocaleString()}</div>
+                        <div><span class="status ${book.available > 0 ? 'available' : 'issued'}">${book.available > 0 ? 'Available' : 'Not Available'}</span></div>
+                    </div>
+                `;
+                bookGrid.appendChild(bookCard);
+            });
+        }
+
+        function filterBooks() {
+            renderBooks();
+        }
+
+        function exportCatalog() {
+            const csvContent = [
+                ['Title', 'Author', 'ISBN', 'Category', 'Publisher', 'Year', 'Copies', 'Available', 'Price'],
+                ...libraryData.books.map(book => [
+                    book.title, book.author, book.isbn, book.category, 
+                    book.publisher, book.year, book.copies, book.available, book.price
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'library-catalog.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Catalog exported successfully!', 'success');
+        }
+
+        // Member Management Functions
+        function addMember(event) {
+            event.preventDefault();
+            
+            const memberData = {
+                id: generateID('MEM'),
+                name: document.getElementById('memberName').value,
+                email: document.getElementById('memberEmail').value,
+                phone: document.getElementById('memberPhone').value || '',
+                department: document.getElementById('memberDepartment').value,
+                type: document.getElementById('memberType').value,
+                rollNumber: document.getElementById('rollNumber').value || '',
+                booksIssued: 0,
+                joinDate: new Date().toISOString().split('T')[0],
+                isActive: true
+            };
+
+            // Validate email uniqueness
+            if (libraryData.members.some(member => member.email === memberData.email)) {
+                showNotification('Member with this email already exists!', 'error');
+                return;
+            }
+
+            libraryData.members.push(memberData);
+            clearMemberForm();
+            renderMembers();
+            updateDashboard();
+            showNotification('Member added successfully!', 'success');
+            
+            addActivity('System', memberData.name, 'Member Added', 'Completed');
+        }
+
+        function clearMemberForm() {
+            document.getElementById('memberForm').reset();
+        }
+
+        function renderMembers() {
+            const tbody = document.getElementById('membersTableBody');
+            tbody.innerHTML = '';
+
+            let filteredMembers = libraryData.members;
+            const searchTerm = document.getElementById('searchMembers').value.toLowerCase();
+            const typeFilter = document.getElementById('memberTypeFilter').value;
+
+            if (searchTerm) {
+                filteredMembers = filteredMembers.filter(member => 
+                    member.name.toLowerCase().includes(searchTerm) ||
+                    member.email.toLowerCase().includes(searchTerm) ||
+                    member.id.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (typeFilter) {
+                filteredMembers = filteredMembers.filter(member => member.type === typeFilter);
+            }
+
+            filteredMembers.forEach(member => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.id}</td>
+                    <td>${member.name}</td>
+                    <td>${member.email}</td>
+                    <td>${member.department}</td>
+                    <td>${member.type}</td>
+                    <td>${member.booksIssued}</td>
+                    <td>
+                        <button class="btn btn-warning" onclick="editMember('${member.id}')">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteMember('${member.id}')" style="margin-left: 5px;">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterMembers() {
+            renderMembers();
+        }
+
+        function editMember(memberId) {
+            showNotification('Edit member functionality - Coming soon!', 'warning');
+        }
+
+        function deleteMember(memberId) {
+            if (confirm('Are you sure you want to delete this member?')) {
+                libraryData.members = libraryData.members.filter(member => member.id !== memberId);
+                renderMembers();
+                updateDashboard();
+                showNotification('Member deleted successfully!', 'success');
+            }
+        }
+
+        // Issue/Return Functions
+        function loadMemberInfo() {
+            const memberId = document.getElementById('issueMemberID').value;
+            const member = libraryData.members.find(m => m.id === memberId);
+            
+            if (member) {
+                document.getElementById('issueMemberName').value = member.name;
+                showNotification('Member information loaded', 'success');
+            } else {
+                document.getElementById('issueMemberName').value = '';
+                if (memberId) {
+                    showNotification('Member not found', 'error');
+                }
+            }
+        }
+
+        function loadBookInfo() {
+            const isbn = document.getElementById('issueBookISBN').value;
+            const book = libraryData.books.find(b => b.isbn === isbn);
+            
+            if (book) {
+                document.getElementById('issueBookTitle').value = book.title;
+                if (book.available <= 0) {
+                    showNotification('Book is not available', 'warning');
+                } else {
+                    showNotification('Book information loaded', 'success');
+                }
+            } else {
+                document.getElementById('issueBookTitle').value = '';
+                if (isbn) {
+                    showNotification('Book not found', 'error');
+                }
+            }
+        }
+
+        function issueBook(event) {
+            event.preventDefault();
+            
+            const memberId = document.getElementById('issueMemberID').value;
+            const isbn = document.getElementById('issueBookISBN').value;
+            const issueDate = document.getElementById('issueDate').value;
+            const returnDate = document.getElementById('returnDate').value;
+
+            const member = libraryData.members.find(m => m.id === memberId);
+            const book = libraryData.books.find(b => b.isbn === isbn);
+
+            if (!member) {
+                showNotification('Member not found!', 'error');
+                return;
+            }
+
+            if (!book) {
+                showNotification('Book not found!', 'error');
+                return;
+            }
+
+            if (book.available <= 0) {
+                showNotification('Book is not available!', 'error');
+                return;
+            }
+
+            // Check member's book limit
+            const maxBooks = member.type === 'Student' ? 3 : 5;
+            if (member.booksIssued >= maxBooks) {
+                showNotification(`Maximum ${maxBooks} books allowed for ${member.type}!`, 'error');
+                return;
+            }
+
+            const issue = {
+                id: generateID('ISS'),
+                memberId: member.id,
+                memberName: member.name,
+                bookId: book.id,
+                bookTitle: book.title,
+                isbn: book.isbn,
+                issueDate: issueDate,
+                returnDate: returnDate,
+                actualReturnDate: null,
+                status: 'issued',
+                fine: 0
+            };
+
+            libraryData.issues.push(issue);
+            book.available--;
+            member.booksIssued++;
+            
+            clearIssueForm();
+            renderIssues();
+            updateDashboard();
+            showNotification('Book issued successfully!', 'success');
+            
+            addActivity(member.name, book.title, 'Book Issued', 'Completed');
+        }
+
+        function returnBook(event) {
+            event.preventDefault();
+            
+            const memberId = document.getElementById('returnMemberID').value;
+            const isbn = document.getElementById('returnBookISBN').value;
+            const returnDate = document.getElementById('returnActualDate').value;
+            const condition = document.getElementById('bookCondition').value;
+
+            const issue = libraryData.issues.find(i => 
+                i.memberId === memberId && i.isbn === isbn && i.status === 'issued'
+            );
+
+            if (!issue) {
+                showNotification('No active issue found for this member and book!', 'error');
+                return;
+            }
+
+            const member = libraryData.members.find(m => m.id === memberId);
+            const book = libraryData.books.find(b => b.isbn === isbn);
+
+            // Calculate fine if overdue
+            const expectedReturn = new Date(issue.returnDate);
+            const actualReturn = new Date(returnDate);
+            let fine = 0;
+
+            if (actualReturn > expectedReturn) {
+                const overdueDays = Math.ceil((actualReturn - expectedReturn) / (1000 * 60 * 60 * 24));
+                fine = overdueDays * libraryData.settings.finePerDay;
+                
+                if (fine > 0) {
+                    const fineRecord = {
+                        id: generateID('FINE'),
+                        memberId: member.id,
+                        memberName: member.name,
+                        bookTitle: book.title,
+                        overdueDays: overdueDays,
+                        amount: fine,
+                        status: 'pending',
+                        dateCreated: returnDate
+                    };
+                    libraryData.fines.push(fineRecord);
+                }
+            }
+
+            issue.actualReturnDate = returnDate;
+            issue.status = 'returned';
+            issue.fine = fine;
+            book.available++;
+            member.booksIssued--;
+
+            document.getElementById('returnForm').reset();
+            renderIssues();
+            renderFines();
+            updateDashboard();
+            
+            const message = fine > 0 ? 
+                `Book returned with fine of ₹${fine}!` : 
+                'Book returned successfully!';
+            showNotification(message, fine > 0 ? 'warning' : 'success');
+            
+            addActivity(member.name, book.title, 'Book Returned', 'Completed');
+        }
+
+        function clearIssueForm() {
+            document.getElementById('issueForm').reset();
+            setDefaultDates();
+        }
+
+        function renderIssues() {
+            const tbody = document.getElementById('issuesTableBody');
+            tbody.innerHTML = '';
+
+            const activeIssues = libraryData.issues.filter(issue => issue.status === 'issued');
+            const searchTerm = document.getElementById('searchIssues')?.value.toLowerCase() || '';
+
+            let filteredIssues = activeIssues;
+            if (searchTerm) {
+                filteredIssues = activeIssues.filter(issue => 
+                    issue.memberName.toLowerCase().includes(searchTerm) ||
+                    issue.bookTitle.toLowerCase().includes(searchTerm) ||
+                    issue.id.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            filteredIssues.forEach(issue => {
+                const isOverdue = new Date() > new Date(issue.returnDate);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${issue.id}</td>
+                    <td>${issue.memberName}</td>
+                    <td>${issue.bookTitle}</td>
+                    <td>${issue.issueDate}</td>
+                    <td>${issue.returnDate}</td>
+                    <td><span class="status ${isOverdue ? 'overdue' : 'issued'}">${isOverdue ? 'Overdue' : 'Issued'}</span></td>
+                    <td>
+                        <button class="btn btn-success" onclick="quickReturn('${issue.id}')">Return</button>
+                        <button class="btn btn-warning" onclick="renewBook('${issue.id}')" style="margin-left: 5px;">Renew</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterIssues() {
+            renderIssues();
+        }
+
+        function quickReturn(issueId) {
+            const issue = libraryData.issues.find(i => i.id === issueId);
+            if (issue) {
+                document.getElementById('returnMemberID').value = issue.memberId;
+                document.getElementById('returnBookISBN').value = issue.isbn;
+                document.getElementById('returnActualDate').value = new Date().toISOString().split('T')[0];
+                showTab('issue-return');
+                showNotification('Issue details loaded in return form', 'success');
+            }
+        }
+
+        function renewBook(issueId) {
+            const issue = libraryData.issues.find(i => i.id === issueId);
+            if (issue) {
+                const newReturnDate = new Date(issue.returnDate);
+                newReturnDate.setDate(newReturnDate.getDate() + 15);
+                issue.returnDate = newReturnDate.toISOString().split('T')[0];
+                
+                renderIssues();
+                showNotification('Book renewed for 15 more days!', 'success');
+                addActivity(issue.memberName, issue.bookTitle, 'Book Renewed', 'Completed');
+            }
+        }
+
+        // Fine Management Functions
+        function calculateFine() {
+            const overdueDays = parseInt(document.getElementById('overdueDays').value) || 0;
+            const fineRate = parseInt(document.getElementById('fineRate').value) || 5;
+            const calculatedFine = overdueDays * fineRate;
+            
+            document.getElementById('calculatedFine').textContent = `₹${calculatedFine}`;
+        }
+
+        function renderFines() {
+            const tbody = document.getElementById('finesTableBody');
+            tbody.innerHTML = '';
+
+            const pendingFines = libraryData.fines.filter(fine => fine.status === 'pending');
+            const searchTerm = document.getElementById('searchFines')?.value.toLowerCase() || '';
+
+            let filteredFines = pendingFines;
+            if (searchTerm) {
+                filteredFines = pendingFines.filter(fine => 
+                    fine.memberName.toLowerCase().includes(searchTerm) ||
+                    fine.bookTitle.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            filteredFines.forEach(fine => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${fine.memberName}</td>
+                    <td>${fine.bookTitle}</td>
+                    <td>${fine.overdueDays}</td>
+                    <td>₹${fine.amount}</td>
+                    <td><span class="status overdue">Pending</span></td>
+                    <td>
+                        <button class="btn btn-success" onclick="collectFine('${fine.id}')">Collect</button>
+                        <button class="btn btn-warning" onclick="waiveFine('${fine.id}')" style="margin-left: 5px;">Waive</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterFines() {
+            renderFines();
+        }
+
+        function collectFine(fineId) {
+            const fine = libraryData.fines.find(f => f.id === fineId);
+            if (fine) {
+                fine.status = 'collected';
+                fine.dateCollected = new Date().toISOString().split('T')[0];
+                renderFines();
+                updateDashboard();
+                showNotification(`Fine of ₹${fine.amount} collected successfully!`, 'success');
+                addActivity(fine.memberName, fine.bookTitle, 'Fine Collected', 'Completed');
+            }
+        }
+
+        function waiveFine(fineId) {
+            if (confirm('Are you sure you want to waive this fine?')) {
+                const fine = libraryData.fines.find(f => f.id === fineId);
+                if (fine) {
+                    fine.status = 'waived';
+                    fine.dateWaived = new Date().toISOString().split('T')[0];
+                    renderFines();
+                    updateDashboard();
+                    showNotification(`Fine of ₹${fine.amount} waived successfully!`, 'success');
+                    addActivity(fine.memberName, fine.bookTitle, 'Fine Waived', 'Completed');
+                }
+            }
+        }
+
+        function collectAllFines() {
+            const pendingFines = libraryData.fines.filter(fine => fine.status === 'pending');
+            if (pendingFines.length === 0) {
+                showNotification('No pending fines to collect!', 'warning');
+                return;
+            }
+            
+            if (confirm(`Collect all ${pendingFines.length} pending fines?`)) {
+                let totalAmount = 0;
+                pendingFines.forEach(fine => {
+                    fine.status = 'collected';
+                    fine.dateCollected = new Date().toISOString().split('T')[0];
+                    totalAmount += fine.amount;
+                });
+                
+                renderFines();
+                updateDashboard();
+                showNotification(`All fines collected! Total: ₹${totalAmount}`, 'success');
+            }
+        }
+
+        // Reservation Functions
+        function makeReservation(event) {
+            event.preventDefault();
+            
+            const memberId = document.getElementById('reserveMemberID').value;
+            const isbn = document.getElementById('reserveBookISBN').value;
+            const reserveDate = document.getElementById('reserveDate').value;
+            const priority = document.getElementById('priority').value;
+
+            const member = libraryData.members.find(m => m.id === memberId);
+            const book = libraryData.books.find(b => b.isbn === isbn);
+
+            if (!member) {
+                showNotification('Member not found!', 'error');
+                return;
+            }
+
+            if (!book) {
+                showNotification('Book not found!', 'error');
+                return;
+            }
+
+            const reservation = {
+                id: generateID('RES'),
+                memberId: member.id,
+                memberName: member.name,
+                bookId: book.id,
+                bookTitle: book.title,
+                isbn: book.isbn,
+                reserveDate: reserveDate,
+                priority: priority,
+                status: 'active'
+            };
+
+            libraryData.reservations.push(reservation);
+            document.getElementById('reservationForm').reset();
+            renderReservations();
+            showNotification('Reservation made successfully!', 'success');
+            
+            addActivity(member.name, book.title, 'Book Reserved', 'Completed');
+        }
+
+        function renderReservations() {
+            const tbody = document.getElementById('reservationsTableBody');
+            tbody.innerHTML = '';
+
+            const activeReservations = libraryData.reservations.filter(res => res.status === 'active');
+            const searchTerm = document.getElementById('searchReservations')?.value.toLowerCase() || '';
+
+            let filteredReservations = activeReservations;
+            if (searchTerm) {
+                filteredReservations = activeReservations.filter(res => 
+                    res.memberName.toLowerCase().includes(searchTerm) ||
+                    res.bookTitle.toLowerCase().includes(searchTerm) ||
+                    res.id.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            filteredReservations.forEach(reservation => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${reservation.id}</td>
+                    <td>${reservation.memberName}</td>
+                    <td>${reservation.bookTitle}</td>
+                    <td>${reservation.reserveDate}</td>
+                    <td>${reservation.priority}</td>
+                    <td><span class="status reserved">Active</span></td>
+                    <td>
+                        <button class="btn btn-success" onclick="fulfillReservation('${reservation.id}')">Fulfill</button>
+                        <button class="btn btn-danger" onclick="cancelReservation('${reservation.id}')" style="margin-left: 5px;">Cancel</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterReservations() {
+            renderReservations();
+        }
+
+        function fulfillReservation(reservationId) {
+            const reservation = libraryData.reservations.find(r => r.id === reservationId);
+            if (reservation) {
+                reservation.status = 'fulfilled';
+                renderReservations();
+                showNotification('Reservation fulfilled! Proceed to issue the book.', 'success');
+                addActivity(reservation.memberName, reservation.bookTitle, 'Reservation Fulfilled', 'Completed');
+            }
+        }
+
+        function cancelReservation(reservationId) {
+            if (confirm('Are you sure you want to cancel this reservation?')) {
+                const reservation = libraryData.reservations.find(r => r.id === reservationId);
+                if (reservation) {
+                    reservation.status = 'cancelled';
+                    renderReservations();
+                    showNotification('Reservation cancelled successfully!', 'success');
+                    addActivity(reservation.memberName, reservation.bookTitle, 'Reservation Cancelled', 'Completed');
+                }
+            }
+        }
+
+        // Report Functions
+        function generateMonthlyReport() {
+            const reportContent = document.getElementById('reportContent');
+            const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            const totalIssues = libraryData.issues.length;
+            const totalReturns = libraryData.issues.filter(i => i.status === 'returned').length;
+            const totalFinesCollected = libraryData.fines.filter(f => f.status === 'collected').reduce((sum, f) => sum + f.amount, 0);
+            const newMembers = libraryData.members.filter(m => {
+                const joinMonth = new Date(m.joinDate).getMonth();
+                const currentMonthIndex = new Date().getMonth();
+                return joinMonth === currentMonthIndex;
+            }).length;
+
+            reportContent.innerHTML = `
+                <div class="dashboard-cards">
+                    <div class="card"><h3>${totalIssues}</h3><p>Total Issues</p></div>
+                    <div class="card"><h3>${totalReturns}</h3><p>Total Returns</p></div>
+                    <div class="card"><h3>₹${totalFinesCollected}</h3><p>Fines Collected</p></div>
+                    <div class="card"><h3>${newMembers}</h3><p>New Members</p></div>
+                </div>
+                <h4>Summary for ${currentMonth}</h4>
+                <p>This month's library statistics show active engagement with ${totalIssues} book issues and ${totalReturns} returns. Fine collection amounted to ₹${totalFinesCollected}. We welcomed ${newMembers} new members to our library community.</p>
+            `;
+            
+            document.getElementById('reportTitle').textContent = `Monthly Report - ${currentMonth}`;
+            document.getElementById('reportResults').style.display = 'block';
+            showNotification('Monthly report generated successfully!', 'success');
+        }
+
+        function generatePopularBooksReport() {
+            const reportContent = document.getElementById('reportContent');
+            
+            const booksByPopularity = [...libraryData.books].sort((a, b) => b.issueCount - a.issueCount).slice(0, 10);
+            
+            let tableHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Issue Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            booksByPopularity.forEach((book, index) => {
+                tableHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${book.title}</td>
+                        <td>${book.author}</td>
+                        <td>${book.category}</td>
+                        <td>${book.issueCount}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            reportContent.innerHTML = tableHTML;
+            
+            document.getElementById('reportTitle').textContent = 'Popular Books Report';
+            document.getElementById('reportResults').style.display = 'block';
+            showNotification('Popular books report generated successfully!', 'success');
+        }
+
+        function generateOverdueReport() {
+            const reportContent = document.getElementById('reportContent');
+            const overdueIssues = getOverdueBooks();
+            
+            let tableHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Issue Date</th>
+                            <th>Expected Return</th>
+                            <th>Days Overdue</th>
+                            <th>Fine Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            overdueIssues.forEach(issue => {
+                const overdueDays = Math.ceil((new Date() - new Date(issue.returnDate)) / (1000 * 60 * 60 * 24));
+                const fineAmount = overdueDays * libraryData.settings.finePerDay;
+                
+                tableHTML += `
+                    <tr>
+                        <td>${issue.memberName}</td>
+                        <td>${issue.bookTitle}</td>
+                        <td>${issue.issueDate}</td>
+                        <td>${issue.returnDate}</td>
+                        <td>${overdueDays}</td>
+                        <td>₹${fineAmount}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            
+            if (overdueIssues.length === 0) {
+                reportContent.innerHTML = '<p>No overdue books found!</p>';
+            } else {
+                reportContent.innerHTML = tableHTML;
+            }
+            
+            document.getElementById('reportTitle').textContent = 'Overdue Books Report';
+            document.getElementById('reportResults').style.display = 'block';
+            showNotification('Overdue report generated successfully!', 'success');
+        }
+
+        function generateMemberActivityReport() {
+            const reportContent = document.getElementById('reportContent');
+            
+            const memberStats = libraryData.members.map(member => {
+                const memberIssues = libraryData.issues.filter(i => i.memberId === member.id);
+                const totalIssued = memberIssues.length;
+                const returned = memberIssues.filter(i => i.status === 'returned').length;
+                const overdue = memberIssues.filter(i => i.status === 'issued' && new Date() > new Date(i.returnDate)).length;
+                
+                return {
+                    ...member,
+                    totalIssued,
+                    returned,
+                    overdue
+                };
+            }).sort((a, b) => b.totalIssued - a.totalIssued);
+
+            let tableHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Type</th>
+                            <th>Department</th>
+                            <th>Total Issues</th>
+                            <th>Returned</th>
+                            <th>Currently Issued</th>
+                            <th>Overdue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            memberStats.forEach(member => {
+                tableHTML += `
+                    <tr>
+                        <td>${member.name}</td>
+                        <td>${member.type}</td>
+                        <td>${member.department}</td>
+                        <td>${member.totalIssued}</td>
+                        <td>${member.returned}</td>
+                        <td>${member.booksIssued}</td>
+                        <td>${member.overdue}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            reportContent.innerHTML = tableHTML;
+            
+            document.getElementById('reportTitle').textContent = 'Member Activity Report';
+            document.getElementById('reportResults').style.display = 'block';
+            showNotification('Member activity report generated successfully!', 'success');
+        }
+
+        // Utility Functions for Reports
+        function getOverdueBooks() {
+            return libraryData.issues.filter(issue => 
+                issue.status === 'issued' && new Date() > new Date(issue.returnDate)
+            );
+        }
+
+        function addActivity(member, book, action, status) {
+            const activity = {
+                time: new Date().toLocaleTimeString(),
+                member: member,
+                book: book,
+                action: action,
+                status: status,
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            libraryData.activities.unshift(activity);
+            if (libraryData.activities.length > 50) {
+                libraryData.activities = libraryData.activities.slice(0, 50);
+            }
+            
+            renderActivities();
+        }
+
+        function renderActivities() {
+            const tbody = document.getElementById('activitiesTableBody');
+            tbody.innerHTML = '';
+
+            const searchTerm = document.getElementById('searchActivities')?.value.toLowerCase() || '';
+            let filteredActivities = libraryData.activities;
+
+            if (searchTerm) {
+                filteredActivities = libraryData.activities.filter(activity => 
+                    activity.member.toLowerCase().includes(searchTerm) ||
+                    activity.book.toLowerCase().includes(searchTerm) ||
+                    activity.action.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            filteredActivities.slice(0, 20).forEach(activity => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${activity.time}</td>
+                    <td>${activity.member}</td>
+                    <td>${activity.book}</td>
+                    <td>${activity.action}</td>
+                    <td><span class="status ${activity.status.toLowerCase() === 'completed' ? 'available' : 'issued'}">${activity.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterActivities() {
+            renderActivities();
+        }
+
+        // Render All Tables
+        function renderAllTables() {
+            renderBooks();
+            renderMembers();
+            renderIssues();
+            renderReservations();
+            renderFines();
+            renderActivities();
+        }
+
+        // Auto-save functionality (simulated)
+        function autoSave() {
+            // In a real implementation, this would save to a backend
+            console.log('Auto-saving library data...', libraryData);
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(autoSave, 30000);
+
+        // Initialize dashboard updates every 5 minutes
+        setInterval(updateDashboard, 300000);
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey) {
+                switch(event.key) {
+                    case '1':
+                        event.preventDefault();
+                        showTab('dashboard');
+                        break;
+                    case '2':
+                        event.preventDefault();
+                        showTab('book-catalog');
+                        break;
+                    case '3':
+                        event.preventDefault();
+                        showTab('issue-return');
+                        break;
+                    case '4':
+                        event.preventDefault();
+                        showTab('member-management');
+                        break;
+                    case 's':
+                        event.preventDefault();
+                        autoSave();
+                        showNotification('Data saved!', 'success');
+                        break;
+                }
+            }
+        });
+
+        console.log('Library Management System initialized successfully!');
+        console.log('Use Ctrl+1,2,3,4 for quick navigation');
+        console.log('Use Ctrl+S for manual save');
+    </script>
+</body>
+</html>
